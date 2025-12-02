@@ -31,6 +31,9 @@ class MovieViewModel(private val movieRepository: MovieRepository) : ViewModel()
 // Dispatchers.IO means that this coroutine will run on a shared pool of threads
         viewModelScope.launch(Dispatchers.IO) {
             movieRepository.fetchMovies()
+                .map { movies ->
+                    movies.sortedByDescending { it.popularity }
+                }
                 .catch {
 // catch is a terminal operator that catches exceptions from the Flow
                 _error.value = "An exception occurred: ${it.message}"
