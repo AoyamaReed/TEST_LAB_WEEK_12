@@ -1,14 +1,30 @@
-import jdk.tools.jlink.resources.plugins
+import java.util.Properties
 
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
     kotlin("kapt")
+}
+
+fun getLocalProperty(key: String): String {
+    val localFile = rootProject.file("local.properties")
+    if (!localFile.exists()) return ""
+
+    val properties = Properties()
+    localFile.inputStream().use { input ->
+        properties.load(input)
+    }
+
+    return properties.getProperty(key) ?: ""
 }
 
 android {
     namespace = "com.example.test_lab_week_12"
     compileSdk = 36
+
+    buildFeatures {
+        buildConfig = true
+    }
 
     defaultConfig {
         applicationId = "com.example.test_lab_week_12"
@@ -16,6 +32,9 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+
+        val apiKey = getLocalProperty("TMDB_API_KEY")
+        buildConfigField("String", "TMDB_API_KEY", "\"$apiKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
